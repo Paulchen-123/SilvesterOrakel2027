@@ -153,13 +153,17 @@ function versuch(ziel){
   }
   return {g,anzahl};
 }
-const MIN_WOERTER=12;
-/* Reserveplan ohne Kreuzungen: ein Wort je Zeile, passt immer (kein Wort ist laenger als 12) */
-function zeilenGitter(){
-  const g=Array(N*N).fill("");
-  const woerter=mischen(POOL.filter(w=>w.length<=N)).slice(0,N);
-  woerter.forEach((w,r)=>{const c=zufall(N-w.length+1);[...w].forEach((b,i)=>g[r*N+c+i]=b)});
-  return {g,anzahl:woerter.length};
+const MIN_WOERTER=7;
+/* Reserveplan ohne Kreuzungen: verstreute Linien, jedes zweite Wort rueckwaerts, zufaellig waagerecht oder senkrecht */
+function zeilenGitter(anzahl){
+  const g=Array(N*N).fill(""),senkrecht=Math.random()<.5;
+  const reihen=mischen([...Array(N).keys()]).slice(0,anzahl);
+  const woerter=mischen(POOL.filter(w=>w.length<=N)).slice(0,anzahl);
+  woerter.forEach((w,i)=>{
+    const r=reihen[i],c=zufall(N-w.length+1),text=i%2?[...w].reverse():[...w];
+    text.forEach((b,k)=>g[senkrecht?(c+k)*N+r:r*N+c+k]=b);
+  });
+  return {g,anzahl};
 }
 /* Zaehlt alle Stellen, an denen ein Pool-Wort lesbar ist (waagerecht und senkrecht, beide Richtungen) */
 function treffer(g){
@@ -174,10 +178,10 @@ function treffer(g){
   return n;
 }
 function neuesGitter(){
-  const ziel=15+zufall(4);
+  const ziel=8+zufall(4);
   let best={anzahl:0};
   for(let i=0;i<150&&best.anzahl<ziel;i++){const v=versuch(ziel);if(v.anzahl>best.anzahl)best=v}
-  if(best.anzahl<MIN_WOERTER)best=zeilenGitter();
+  if(best.anzahl<MIN_WOERTER)best=zeilenGitter(ziel);
   const ABC="EEEEEENNNNIIISSSRRRAAATTDDHHUULLCGMOBWFKZPVÄÖÜ";
   const soll=treffer(best.g);
   /* Auffuellen, bis durch die Zufallsbuchstaben kein zusaetzliches Wort entsteht (hoechstens 40 Versuche) */
