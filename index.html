@@ -1248,64 +1248,6 @@ const schriftenDa=document.fonts?Promise.race([Promise.all([document.fonts.load(
 $("spiel").inert=true;
 neueRunde();
 schriftenDa.then(()=>{messen();breite=M.b;B={auf:false};kulissen();requestAnimationFrame(takt)});
-/* ================= Vorfuehrung: nach dem Tipp auf „Orakel öffnen“ spielt der Honigloeffel selbst ================= */
-document.head.appendChild(Object.assign(document.createElement("style"),{textContent:"#brett{pointer-events:none}@media (hover:hover) and (pointer:fine){html.laeuft,html.laeuft *{cursor:none!important}}"}));
-const warte=ms=>new Promise(r=>setTimeout(r,ms));
-const zellmitte=z=>{const r=feld.getBoundingClientRect();return {x:r.left+(z.c+.5)*r.width/N,y:r.top+(z.r+.5)*r.height/N}};
-let spitze={x:0,y:0};
-const setzen=p=>{spitze=p;loeffelZu({clientX:p.x,clientY:p.y})};
-/* Fuehrt die Loeffelspitze weich zum Ziel; bricht ab, sobald eine neue Runde beginnt */
-function fuehren(ziel,dauer,bogen,meine,unterwegs){
-  const von=spitze,t0=performance.now();
-  return new Promise(fertig=>{(function bild(){
-    if(meine!==runde)return fertig();
-    const t=klemm((performance.now()-t0)/dauer),e=weich(t),p={x:von.x+(ziel.x-von.x)*e,y:von.y+(ziel.y-von.y)*e-Math.sin(Math.PI*t)*bogen};
-    setzen(p);if(unterwegs)unterwegs(p);
-    t<1?requestAnimationFrame(bild):fertig();
-  })()});
-}
-/* Drei Woerter, die im Film gut lesbar sind: mittellang, ohne gemeinsame Buchstaben, waagerecht und senkrecht gemischt */
-function dreiWoerter(){
-  const funde=[];
-  for(const w of POOL)suche:for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
-    const a={r,c},b={r:r+dr*(w.length-1),c:c+dc*(w.length-1)};
-    if(b.r<0||b.r>=N||b.c<0||b.c>=N)continue;
-    if(zellen(a,b).map(k=>G[k]).join("")===w){funde.push({w,a,b,quer:!dr,z:zellen(a,b)});break suche}
-  }
-  let best=null,wert=1e9;
-  for(let i=0;i<400;i++){
-    const d=mischen(funde).slice(0,3),alle=d.flatMap(f=>f.z);
-    const s=(alle.length-new Set(alle).size)*10+(d.every(f=>f.quer===d[0].quer)?6:0)+(d[0].quer===d[1].quer?1:0)+d.reduce((n,f)=>n+(f.w.length>9||f.w.length<4?3:0),0);
-    if(s<wert){wert=s;best=d}if(!s)break;
-  }
-  return best;
-}
-async function vorfuehren(pause){
-  const meine=runde,weg=()=>meine!==runde;
-  document.documentElement.classList.add("laeuft");
-  await warte(pause);if(weg())return;
-  const r=brett.getBoundingClientRect();lo.an=false;setzen({x:r.right+30,y:Math.min(innerHeight,r.bottom)+40});
-  for(const f of dreiWoerter()){
-    await fuehren(zellmitte(f.a),1100,40,meine);if(weg())return;
-    await warte(300);if(weg())return;
-    zug={a:f.a,b:f.a,quer:f.quer,len:0,ziel:0};honigWach=true;faerben();tick();
-    const n=f.w.length-1,dr=Math.sign(f.b.r-f.a.r),dc=Math.sign(f.b.c-f.a.c),A=zellmitte(f.a),Z=zellmitte(f.b),weite=Math.hypot(Z.x-A.x,Z.y-A.y);let letzte=0;
-    await fuehren(Z,500+230*n,0,meine,p=>{
-      const i=Math.round(Math.hypot(p.x-A.x,p.y-A.y)/weite*n);if(i===letzte||!zug)return;
-      letzte=i;zug.b={r:f.a.r+dr*i,c:f.a.c+dc*i};zug.ziel=(f.quer?dc:dr)*i;honigWach=true;faerben();tick();
-      const q=zellmitte(zug.b);funken(q.x,q.y,5);
-    });
-    if(weg())return;
-    await warte(220);if(weg())return;
-    zug=null;honigWach=true;kleben(f.w,f.a,f.b);faerben();
-    if(gefunden.length===3){loeffelWeg();break}
-    await warte(1250);if(weg())return;
-  }
-  await warte(4200);if(!weg())document.documentElement.classList.remove("laeuft");
-}
-/* Der erste Tipp kommt vom Menschen, danach laeuft alles von selbst. „Neue Runde“ spielt noch einmal */
-(function bereit(){offen?vorfuehren(ruhig?600:2900):requestAnimationFrame(bereit)})();
-$("nochmal").addEventListener("click",()=>vorfuehren(1800));
 </script>
 </body>
 </html>
