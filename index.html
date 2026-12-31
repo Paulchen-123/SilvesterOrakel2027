@@ -91,7 +91,7 @@ h1{font:400 clamp(28px,var(--breite)*.106,64px)/1.12 Orakel,var(--text);white-sp
 #motto b canvas{position:absolute;left:-10px;top:-8px}
 #motto b span{position:relative}
 #motto .vorlesen{font-size:1px}
-#spruch{font-size:clamp(15.5px,var(--breite)*.0445,17.5px);line-height:1.5;margin-top:24px;text-wrap:pretty}
+#spruch{font-size:clamp(15.5px,var(--breite)*.0445,17.5px);line-height:1.5;margin-top:24px;white-space:pre-line;text-wrap:balance}
 .aktionen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px auto 0}
 .btn{min-height:50px;padding:8px 14px;border-radius:26px;border:0;font:900 17px/1.15 var(--wort);cursor:pointer;touch-action:manipulation;color:var(--tinte);background:var(--lack);box-shadow:inset 0 2px 1px #fffbe0cc,inset 0 -2px 3px #8f420466,0 5px 16px #0007,0 0 20px #f59e0b44;transition:transform .12s}
 .btn:active{transform:translateY(2px) scale(.985)}
@@ -699,7 +699,7 @@ function bildgrund(){
   lichtkegel(c,540,fuss-g*.79,g*.6,360,.95);
   schein(c,540,fuss-g*.5,430,"#ff9d1f",.55);
   const m={b:1080,fuss,g};spiegelbild(c,m,1,"offen");glasbild(c,540,fuss,g,"offen",1.5,1);mal(c,540,fuss,g,q=>{ueberlauf(q,1);anhaenger(q,.04)});
-  const z=saat(29);for(let i=0;i<30;i++){const v=z(),x=540+(z()-.5)*(170+v*330),y=fuss-g*.85-v*105;c.globalAlpha=.55+.45*z();glanz(c,x,y,5+z()*12,i%3?"#ffdf8a":"#fffbe6")}c.globalAlpha=1;
+  const z=saat(29);for(let i=0;i<30;i++){const v=z(),x=540+(z()-.5)*(170+v*330),y=fuss-g*.85-v*72;c.globalAlpha=.55+.45*z();glanz(c,x,y,5+z()*12,i%3?"#ffdf8a":"#fffbe6")}c.globalAlpha=1;
   biene(c,226,1530,64,.31,{mit:"kerze",neig:-.06});biene(c,862,1505,60,.33,{dir:-1,hut:"pink",mit:"glas",neig:-.06});
   /* Goldrahmen wie auf dem Etikett */
   const gold=lin(c,0,0,1080,1920,"#fff3c4","#e8a72c","#b9791f","#ffd978","#c9861c","#fff0b8");c.strokeStyle=gold;c.lineWidth=7;eckig(c,30,30,1020,1860,46);c.stroke();c.lineWidth=2.5;eckig(c,46,46,988,1828,34);c.stroke();
@@ -717,26 +717,31 @@ function zeichneBild(worte,spruch){
   titel("Silvester Orakel",272,136,880);titel("2027",412,140,600);
   schatten("#04071a",16,2);k.fillStyle="#fdf0cc";k.font="italic 50px Georgia,'Noto Serif',serif";k.fillText("Dein süßes Motto für 2027",540,520,880);schatten("transparent",0);
   worte.forEach((w,i)=>{
-    const y=644+i*163,r=66;kapsel(k,540-316,y,540+316,y,r,{tropf:.9,nr:21+i*5,glut:.35});
+    const y=640+i*152,r=66;kapsel(k,540-316,y,540+316,y,r,{tropf:.9,nr:21+i*5,glut:.35});
     k.font="86px Wort,'Trebuchet MS',sans-serif";k.textBaseline="middle";k.fillStyle="#ffe9a888";k.fillText(w,540,y+8,640);k.fillStyle="#3a1a02";k.fillText(w,540,y+5,640);k.textBaseline="alphabetic";
   });
-  /* Spruch: so gross wie moeglich, hoechstens fuenf Zeilen */
-  let g=46,zeilen;
-  do{k.font=`${g}px Georgia,'Noto Serif',serif`;zeilen=[""];for(const w of spruch.split(" ")){const n=zeilen.length-1,t=(zeilen[n]+" "+w).trim();if(k.measureText(t).width>820)zeilen.push(w);else zeilen[n]=t}}while(zeilen.length>5&&(g-=2)>30);
-  schatten("#04071a",18,2);k.fillStyle="#fff6dc";zeilen.forEach((z,i)=>k.fillText(z,540,1138+(5-zeilen.length)*g*.34+i*g*1.38));schatten("transparent",0);
+  /* Spruch: Zeilen wie mit | vorgegeben; ohne Vorgabe hoechstens vier, moeglichst gleich lang */
+  const vorgabe=spruch.split("|"),ziel=vorgabe.length>1?vorgabe.length:4;
+  const umbruch=b=>{const alle=[];for(const t of vorgabe){const z=[""];for(const w of t.trim().split(" ")){const n=z.length-1,v=(z[n]+" "+w).trim();if(z[n]&&k.measureText(v).width>b)z.push(w);else z[n]=v}alle.push(...z)}return alle};
+  let g=50,b=880,zeilen;
+  do{g-=2;k.font=`${g}px Georgia,'Noto Serif',serif`;zeilen=umbruch(b)}while(zeilen.length>ziel&&g>32);
+  while(b>300&&umbruch(b-12).length===zeilen.length)b-=12;
+  zeilen=umbruch(b);
+  const zh=Math.min(g*1.38,250/zeilen.length);
+  schatten("#04071a",18,2);k.fillStyle="#fff6dc";zeilen.forEach((z,i)=>k.fillText(z,540,1198+(i-(zeilen.length-1)/2)*zh+g*.33,920));schatten("transparent",0);
   return cv;
 }
 
 /* ================= Inhalt ================= */
 const POOL="GLÜCK LIEBE FAMILIE REISEN MUT FREUDE ERFOLG ABENTEUER NEUBEGINN GELD RUHE FREUNDE GESUNDHEIT HARMONIE KRAFT LEICHTIGKEIT HUMOR SONNE WUNDER ZEIT VERTRAUEN ENERGIE GELASSENHEIT MAGIE TRÄUME GENUSS KREATIVITÄT FREIHEIT LACHEN SEGEN ZUVERSICHT BALANCE IMPULSE".split(" ");
-/* Neujahrssprueche: koennen frei geaendert oder ergaenzt werden */
+/* Neujahrssprueche: koennen frei geaendert oder ergaenzt werden. Das Zeichen | beginnt eine neue Zeile */
 const SPRUECHE=[
- "Die Bienen haben abgestimmt: Dieses Jahr wird golden. Und falls mal etwas klebt, ist es hoffentlich nur der Honig am Löffel.",
- "2027 fließt dir Gutes zu, manchmal zäh wie Winterhonig, aber immer süß. Hab Geduld und leck den Löffel ab.",
- "Das Glas hat gesprochen, und es irrt sich selten. Es war schließlich noch nie leer genug, um schlechte Laune zu bekommen.",
- "Nimm jeden Tag einen kleinen Löffel Zuversicht. Nebenwirkungen: spontanes Lächeln und klebrige Finger.",
- "Sei fleißig wie eine Biene, aber vergiss die Pausen nicht. Auch Honig wird nicht besser, wenn man ihn hetzt.",
- "Dein Jahr wird wie dieses Glas: klein anfangen, viel drin, und am Ende kratzt du zufrieden den letzten Rest heraus."
+ "Die Bienen haben abgestimmt:|2027 wird dein Jahr.|Nur eine hat sich enthalten,|sie hatte den Mund voll Honig.",
+ "Das Gute kommt 2027|wie Honig vom Löffel:|Es lässt sich Zeit,|aber dann bleibt es an dir kleben.",
+ "Beschlossene Sache:|2027 wird süß.|Widerspruch zwecklos,|Nachschlag erlaubt.",
+ "Nimm täglich|einen Löffel gute Laune.|Sie verdoppelt sich,|wenn du sie mit anderen teilst.",
+ "Sei fleißig wie eine Biene,|aber vergiss die Pausen nicht.|Auch Honig wird nicht besser,|wenn man ihn hetzt.",
+ "Dein Jahr wird wie dieses Glas:|klein anfangen, viel drin,|und am Ende kratzt du zufrieden|den letzten Rest heraus."
 ];
 const N=12,$=id=>document.getElementById(id);
 const gitter=$("gitter"),brett=$("brett"),feld=$("feld"),zone=$("zone"),karte=$("karte"),kopf=$("kopf"),loeffel=$("loeffel");
@@ -1089,7 +1094,7 @@ function orakel(){
   const [x,y,z]=aktuelleWorte=gefunden.map(f=>f.w),meine=runde,jetzt=performance.now();
   mottoText=`Mein süßes Motto für 2027: ${x}, ${y} & ${z}!`;
   $("motto").innerHTML=`Dein süßes Motto für 2027:<b><span>${x}</span></b><i class="vorlesen">, </i><b><span>${y}</span></b><i class="vorlesen"> &amp; </i><b><span>${z}</span></b><i class="vorlesen">!</i>`;
-  aktuellerSpruch=mischen(SPRUECHE.filter(s=>s!==aktuellerSpruch||SPRUECHE.length<2))[0];$("spruch").textContent=aktuellerSpruch;bildBlob=null;
+  aktuellerSpruch=mischen(SPRUECHE.filter(s=>s!==aktuellerSpruch||SPRUECHE.length<2))[0];$("spruch").textContent=aktuellerSpruch.split("|").join("\n");bildBlob=null;
   gefunden.forEach(f=>f.fest=jetzt);honigWach=true;freude=jetzt;finale();
   document.body.classList.add("fertig");karte.style.display="block";kartenbild();
   /* Erst das Feuerwerk ueber dem Titel, nach 2 Sekunden zur Karte, dort dreht sie sich um */
@@ -1163,7 +1168,11 @@ function neueRunde(){
 }
 function buchstabenzauber(){gitter.classList.remove("neu");void gitter.offsetWidth;gitter.classList.add("neu")}
 /* Sofort nach oben: ein weiches Scrollen kaeme dem noch laufenden Weg zur Karte in die Quere */
-$("nochmal").onclick=()=>{neueRunde();scrollTo(0,0)};
+$("nochmal").onclick=()=>{
+  neueRunde();scrollTo(0,0);const meine=runde;
+  /* Ein noch laufender Weg zur Karte kann ein paar Pixel uebrig lassen */
+  setTimeout(()=>{if(meine===runde&&scrollY<30)scrollTo(0,0)},700);
+};
 
 /* ================= Glas oeffnen =================
    Zeitplan in Millisekunden ab dem Tipp. Glas und Bienen wandern von der Buehne in die Titelleiste. */
